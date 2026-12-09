@@ -1,0 +1,6 @@
+{
+  "name": "CampusFind AI",
+  "description": "Smart Campus Lost and Found Management System powered by Google Gemini AI and Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

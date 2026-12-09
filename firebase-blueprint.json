@@ -1,0 +1,445 @@
+{
+  "entities": {
+    "User": {
+      "title": "CampusFind User Profile",
+      "description": "Authenticated student or administrator profile with isolated PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "collegeEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "role": {
+          "type": "string",
+          "enum": ["student", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "collegeEmail", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "Administrator Role Registry",
+      "description": "Authoritative registry of administrator UIDs.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "ItemReport": {
+      "title": "Lost or Found Item Report",
+      "description": "Publicly searchable campus lost or found item record without sensitive PII.",
+      "type": "object",
+      "properties": {
+        "reportType": {
+          "type": "string",
+          "enum": ["lost", "found"]
+        },
+        "itemName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Electronics",
+            "Bags & Accessories",
+            "ID Cards & Keys",
+            "Books & Stationery",
+            "Clothing",
+            "Water Bottles",
+            "Other"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "colour": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "dateOccurred": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "matched", "claimed", "returned"]
+        },
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterDisplayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "isSample": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reportType",
+        "itemName",
+        "category",
+        "description",
+        "colour",
+        "dateOccurred",
+        "location",
+        "status",
+        "reporterId",
+        "reporterDisplayName",
+        "isSample",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ItemContact": {
+      "title": "Item Reporter Private Contact",
+      "description": "PII-isolated contact information linked to an item report, accessible only to owner and admins.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "preferredContact": {
+          "type": "string",
+          "enum": ["email", "phone", "campus_desk"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["itemId", "reporterId", "contactEmail", "preferredContact", "createdAt"]
+    },
+    "MatchResult": {
+      "title": "AI Item Match Evaluation",
+      "description": "Structured Gemini AI comparison between a lost item report and a found item report.",
+      "type": "object",
+      "properties": {
+        "lostItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lostReporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "foundReporterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "number"
+        },
+        "matchingAttributes": {
+          "type": "array"
+        },
+        "differences": {
+          "type": "array"
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1500
+        },
+        "recommendedAction": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500
+        },
+        "attributeBreakdown": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["possible", "claim_submitted", "confirmed", "dismissed"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "lostItemId",
+        "foundItemId",
+        "lostReporterId",
+        "foundReporterId",
+        "score",
+        "matchingAttributes",
+        "differences",
+        "explanation",
+        "recommendedAction",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OwnershipClaim": {
+      "title": "Ownership Verification Claim",
+      "description": "Confidential student ownership claim reviewed by campus administrators.",
+      "type": "object",
+      "properties": {
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "matchedItemId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "claimantId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "claimantName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "claimantEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "proofDescription": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1500
+        },
+        "identifyingMarks": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "proofPhotoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "returned"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "itemId",
+        "claimantId",
+        "claimantName",
+        "claimantEmail",
+        "proofDescription",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Notification": {
+      "title": "Student Activity Notification",
+      "description": "In-app notification for AI matches, claim reviews, and item returns.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["match_found", "claim_approved", "claim_rejected", "item_returned", "claim_submitted"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "message": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "relatedItemId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "relatedClaimId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "type", "title", "message", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user profiles accessible only to the owning user and admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative admin UID registry."
+    },
+    "/items/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemReport" },
+      "description": "Campus lost and found reports without PII."
+    },
+    "/item_contacts/{itemId}": {
+      "schema": { "$ref": "#/entities/ItemContact" },
+      "description": "Isolated reporter contact PII paired 1:1 with item reports."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchResult" },
+      "description": "AI-generated match evaluations between lost and found reports."
+    },
+    "/claims/{claimId}": {
+      "schema": { "$ref": "#/entities/OwnershipClaim" },
+      "description": "Confidential student ownership verification claims."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Per-user notifications for matches, claim approvals/rejections, and returns."
+    }
+  }
+}
